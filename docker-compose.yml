@@ -2,30 +2,30 @@ services:
 
   backend:
     build: ./backend
-    container_name: cloudeats-backend
+    container_name: horsepower-backend
     ports:
       - "3000:3000"
     environment:
       DB_HOST:     db
-      DB_USER:     cloudeats_user
-      DB_PASSWORD: cloudeats_password
-      DB_NAME:     cloudeats_db
+      DB_USER:     horsepower_user
+      DB_PASSWORD: horsepower_password
+      DB_NAME:     horsepower_db
       PORT:        3000
     depends_on:
       db:
         condition: service_healthy
     networks:
-      - cloudeats-network
+      - horsepower-network
     restart: on-failure
 
   db:
     image: mysql:8.0
-    container_name: cloudeats-db
+    container_name: horsepower-db
     environment:
       MYSQL_ROOT_PASSWORD: rootpassword
-      MYSQL_DATABASE:      cloudeats_db
-      MYSQL_USER:          cloudeats_user
-      MYSQL_PASSWORD:      cloudeats_password
+      MYSQL_DATABASE:      horsepower_db
+      MYSQL_USER:          horsepower_user
+      MYSQL_PASSWORD:      horsepower_password
     volumes:
       - mysql-data:/var/lib/mysql
       - ./backend/init.sql:/docker-entrypoint-initdb.d/init.sql:ro
@@ -35,30 +35,30 @@ services:
       timeout:  5s
       retries:  10
     networks:
-      - cloudeats-network
+      - horsepower-network
 
   redis:
     image: redis:7-alpine
-    container_name: cloudeats-redis
+    container_name: horsepower-redis
     ports:
       - "6379:6379"
     networks:
-      - cloudeats-network
+      - horsepower-network
 
   mongo:
     image: mongo:7
-    container_name: cloudeats-mongo
+    container_name: horsepower-mongo
     ports:
       - "27017:27017"
     volumes:
       - mongo-data:/data/db
     networks:
-      - cloudeats-network
+      - horsepower-network
 
 volumes:
   mysql-data:
   mongo-data:
 
 networks:
-  cloudeats-network:
+  horsepower-network:
     driver: bridge

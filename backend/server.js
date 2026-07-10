@@ -13,7 +13,7 @@ app.use('/api/auth', authRoutes);        // Serve HTML/CSS from /public
 
 // ── HEALTH CHECK ───────────────────────────────────
 app.get('/health', (req, res) => {
-  res.json({ status: 'ok', service: 'cloudeats-backend' });
+  res.json({ status: 'ok', service: 'horsepower-backend' });
 });
 
 // ── GET ALL MENU ITEMS ──────────────────────────────
@@ -40,4 +40,4 @@ app.get('/api/menu/category/:category', async (req, res) => {
   }
 });
 
-app.listen(PORT, () => console.log(`CloudEats backend running on port ${PORT}`));
+app.listen(PORT, () => console.log(`HorsePower backend running on port ${PORT}`));
