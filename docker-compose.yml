@@ -37,8 +37,27 @@ services:
     networks:
       - cloudeats-network
 
+  redis:
+    image: redis:7-alpine
+    container_name: cloudeats-redis
+    ports:
+      - "6379:6379"
+    networks:
+      - cloudeats-network
+
+  mongo:
+    image: mongo:7
+    container_name: cloudeats-mongo
+    ports:
+      - "27017:27017"
+    volumes:
+      - mongo-data:/data/db
+    networks:
+      - cloudeats-network
+
 volumes:
   mysql-data:
+  mongo-data:
 
 networks:
   cloudeats-network:
