@@ -1,43 +1,33 @@
 const express = require('express');
-const cors    = require('cors');
-const db      = require('./db');
+const cors = require('cors');
+const db = require('./db');
 const authRoutes = require('./auth');
 
-const app  = express();
+const app = express();
 const PORT = process.env.PORT || 3000;
 
 app.use(cors());
 app.use(express.json());
 app.use(express.static('public'));
-app.use('/api/auth', authRoutes);        // Serve HTML/CSS from /public
+app.use('/api/auth', authRoutes);
 
-// ── HEALTH CHECK ───────────────────────────────────
+// HEALTH CHECK
 app.get('/health', (req, res) => {
-  res.json({ status: 'ok', service: 'horsepower-backend' });
+  res.json({
+    status: 'ok',
+    service: 'customer-service'
+  });
 });
 
-// ── GET ALL MENU ITEMS ──────────────────────────────
-app.get('/api/menu', async (req, res) => {
-  try {
-    const [rows] = await db.query('SELECT * FROM menu_items ORDER BY category, name');
-    res.json({ success: true, data: rows });
-  } catch (err) {
-    console.error('Menu fetch error:', err.message);
-    res.status(500).json({ success: false, error: 'Could not load menu' });
-  }
+// GET CUSTOMERS
+app.get('/customers', async (req, res) => {
+  res.json({
+    success: true,
+    service: 'customer-service',
+    message: 'Customer endpoint is available'
+  });
 });
 
-// ── GET MENU BY CATEGORY ───────────────────────────
-app.get('/api/menu/category/:category', async (req, res) => {
-  try {
-    const [rows] = await db.query(
-      'SELECT * FROM menu_items WHERE category = ? ORDER BY name',
-      [req.params.category]
-    );
-    res.json({ success: true, data: rows });
-  } catch (err) {
-    res.status(500).json({ success: false, error: err.message });
-  }
+app.listen(PORT, () => {
+  console.log(`HorsePower Customer Service running on port ${PORT}`);
 });
-
-app.listen(PORT, () => console.log(`HorsePower backend running on port ${PORT}`));
