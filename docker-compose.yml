@@ -1,16 +1,52 @@
 services:
 
-  backend:
-    build: ./backend
-    container_name: horsepower-backend
+  vehicle-service:
+    build: ./services/vehicle-service
+    container_name: horsepower-vehicle-service
     ports:
-      - "3000:3000"
+      - "3001:3000"
     environment:
-      DB_HOST:     db
-      DB_USER:     horsepower_user
+      DB_HOST: db
+      DB_USER: horsepower_user
       DB_PASSWORD: horsepower_password
-      DB_NAME:     horsepower_db
-      PORT:        3000
+      DB_NAME: horsepower_db
+      PORT: 3000
+    depends_on:
+      db:
+        condition: service_healthy
+    networks:
+      - horsepower-network
+    restart: on-failure
+
+  customer-service:
+    build: ./services/customer-service
+    container_name: horsepower-customer-service
+    ports:
+      - "3002:3000"
+    environment:
+      DB_HOST: db
+      DB_USER: horsepower_user
+      DB_PASSWORD: horsepower_password
+      DB_NAME: horsepower_db
+      PORT: 3000
+    depends_on:
+      db:
+        condition: service_healthy
+    networks:
+      - horsepower-network
+    restart: on-failure
+
+  rental-service:
+    build: ./services/rental-service
+    container_name: horsepower-rental-service
+    ports:
+      - "3003:3000"
+    environment:
+      DB_HOST: db
+      DB_USER: horsepower_user
+      DB_PASSWORD: horsepower_password
+      DB_NAME: horsepower_db
+      PORT: 3000
     depends_on:
       db:
         condition: service_healthy
@@ -23,17 +59,17 @@ services:
     container_name: horsepower-db
     environment:
       MYSQL_ROOT_PASSWORD: rootpassword
-      MYSQL_DATABASE:      horsepower_db
-      MYSQL_USER:          horsepower_user
-      MYSQL_PASSWORD:      horsepower_password
+      MYSQL_DATABASE: horsepower_db
+      MYSQL_USER: horsepower_user
+      MYSQL_PASSWORD: horsepower_password
     volumes:
       - mysql-data:/var/lib/mysql
       - ./backend/init.sql:/docker-entrypoint-initdb.d/init.sql:ro
     healthcheck:
       test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-u", "root", "-prootpassword"]
       interval: 5s
-      timeout:  5s
-      retries:  10
+      timeout: 5s
+      retries: 10
     networks:
       - horsepower-network
 
