@@ -1,52 +1,19 @@
 -- Use the database created by Docker Compose environment variables
-USE cloudeats_db;
+USE horsepower_db;
 
--- Create menu_items table
-CREATE TABLE IF NOT EXISTS menu_items (
-  id          INT AUTO_INCREMENT PRIMARY KEY,
-  name        VARCHAR(255) NOT NULL,
-  category    VARCHAR(100) NOT NULL,
-  price       DECIMAL(10, 2) NOT NULL,
-  description TEXT,
-  badge       VARCHAR(50),
-  created_at  TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+-- Create customers table
+CREATE TABLE IF NOT EXISTS customers (
+  customer_id VARCHAR(50) PRIMARY KEY,
+  full_name VARCHAR(200) NOT NULL,
+  email VARCHAR(100) NOT NULL UNIQUE,
+  phone VARCHAR(30),
+  driving_license_number VARCHAR(50) NOT NULL UNIQUE,
+  customer_status VARCHAR(20) NOT NULL
 );
 
--- Seed sample menu items (only insert if table is empty)
-INSERT IGNORE INTO menu_items (id, name, category, price, description, badge) VALUES
-  (1, 'Nasi Lemak Special',    'Breakfast', 12.00, 'Fragrant coconut rice with sambal, fried chicken, egg & peanuts', 'Best Seller'),
-  (2, 'Nasi Lemak Regular',    'Breakfast',  8.00, 'Classic nasi lemak with sambal, anchovies & half egg',           NULL),
-  (3, 'Roti Canai with Curry', 'Breakfast',  6.00, 'Crispy flaky flatbread with aromatic chicken curry dip',         NULL),
-  (4, 'Char Kway Teow',        'Mains',     14.00, 'Stir-fried flat noodles with prawns, egg & bean sprouts',        'New'),
-  (5, 'Mee Goreng Mamak',      'Mains',     11.00, 'Yellow noodles fried with tofu, squid & tomato sauce',           NULL),
-  (6, 'Teh Tarik',             'Beverages',  3.00, 'Pulled milk tea — sweet, frothy, and perfectly Malaysian',        NULL),
-  (7, 'Milo Ais',              'Beverages',  4.00, 'Iced Milo with condensed milk — the Malaysian childhood drink',   NULL);
-
--- ── USERS TABLE ────────────────────────────────────────────────
-CREATE TABLE IF NOT EXISTS users (
-  id            INT AUTO_INCREMENT PRIMARY KEY,
-  email         VARCHAR(255) UNIQUE NOT NULL,        -- No duplicate accounts
-  password_hash VARCHAR(255) NOT NULL,               -- NEVER plain text
-  full_name     VARCHAR(255) NOT NULL,
-  phone         VARCHAR(20),                           -- Optional
-  created_at    TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-  updated_at    TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
-  INDEX idx_email (email)                           -- Fast login lookup by email
-);
-
--- ── ORDERS TABLE ───────────────────────────────────────────────
-CREATE TABLE IF NOT EXISTS orders (
-  id               INT AUTO_INCREMENT PRIMARY KEY,
-  user_id          INT NOT NULL,
-  total_amount     DECIMAL(10, 2) NOT NULL,
-  status           ENUM('pending', 'confirmed', 'preparing', 'delivered', 'cancelled')
-                   DEFAULT 'pending',
-  delivery_address TEXT,
-  notes            TEXT,
-  created_at       TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-  updated_at       TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
-
-  FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE,
-  INDEX idx_user_id (user_id),
-  INDEX idx_status  (status)
-);
+-- Seed sample customers (only insert if table is empty)
+INSERT IGNORE INTO customers (customer_id, full_name, email, phone, driving_license_number, customer_status) VALUES
+  ('CUS-001', 'Jeff Jeff', 'jeff@example.com', '0123456789', 'DL-1001', 'active'),
+  ('CUS-002', 'Elio Jeff', 'elio@example.com', '0198765432', 'DL-1002', 'active'),
+  ('CUS-003', 'Bob Bobson', 'bob@example.com', '0172233445', 'DL-1003', 'active'),
+  ('CUS-004', 'Holi Day', 'holi@example.com', '0167788990', 'DL-1004', 'inactive');

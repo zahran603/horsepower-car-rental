@@ -64,7 +64,9 @@ services:
       MYSQL_PASSWORD: horsepower_password
     volumes:
       - mysql-data:/var/lib/mysql
-      - ./backend/init.sql:/docker-entrypoint-initdb.d/init.sql:ro
+      - ./services/vehicle-service/init.sql:/docker-entrypoint-initdb.d/01-vehicles.sql:ro
+      - ./services/customer-service/init.sql:/docker-entrypoint-initdb.d/02-customers.sql:ro
+      - ./services/rental-service/init.sql:/docker-entrypoint-initdb.d/03-rentals.sql:ro
     healthcheck:
       test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-u", "root", "-prootpassword"]
       interval: 5s

@@ -1,52 +1,23 @@
 -- Use the database created by Docker Compose environment variables
-USE cloudeats_db;
+USE horsepower_db;
 
--- Create menu_items table
-CREATE TABLE IF NOT EXISTS menu_items (
-  id          INT AUTO_INCREMENT PRIMARY KEY,
-  name        VARCHAR(255) NOT NULL,
-  category    VARCHAR(100) NOT NULL,
-  price       DECIMAL(10, 2) NOT NULL,
-  description TEXT,
-  badge       VARCHAR(50),
-  created_at  TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+-- Create rentals table
+CREATE TABLE IF NOT EXISTS rentals (
+  rental_id VARCHAR(50) PRIMARY KEY,
+  vehicle_id VARCHAR(50) NOT NULL,
+  customer_id VARCHAR(50) NOT NULL,
+  start_date DATETIME NOT NULL,
+  end_date DATETIME NOT NULL,
+  total_cost DECIMAL(10,2) NOT NULL,
+  rental_status VARCHAR(50) NOT NULL,
+
+  FOREIGN KEY (vehicle_id) REFERENCES vehicles(vehicle_id),
+  FOREIGN KEY (customer_id) REFERENCES customers(customer_id)
 );
 
--- Seed sample menu items (only insert if table is empty)
-INSERT IGNORE INTO menu_items (id, name, category, price, description, badge) VALUES
-  (1, 'Nasi Lemak Special',    'Breakfast', 12.00, 'Fragrant coconut rice with sambal, fried chicken, egg & peanuts', 'Best Seller'),
-  (2, 'Nasi Lemak Regular',    'Breakfast',  8.00, 'Classic nasi lemak with sambal, anchovies & half egg',           NULL),
-  (3, 'Roti Canai with Curry', 'Breakfast',  6.00, 'Crispy flaky flatbread with aromatic chicken curry dip',         NULL),
-  (4, 'Char Kway Teow',        'Mains',     14.00, 'Stir-fried flat noodles with prawns, egg & bean sprouts',        'New'),
-  (5, 'Mee Goreng Mamak',      'Mains',     11.00, 'Yellow noodles fried with tofu, squid & tomato sauce',           NULL),
-  (6, 'Teh Tarik',             'Beverages',  3.00, 'Pulled milk tea — sweet, frothy, and perfectly Malaysian',        NULL),
-  (7, 'Milo Ais',              'Beverages',  4.00, 'Iced Milo with condensed milk — the Malaysian childhood drink',   NULL);
-
--- ── USERS TABLE ────────────────────────────────────────────────
-CREATE TABLE IF NOT EXISTS users (
-  id            INT AUTO_INCREMENT PRIMARY KEY,
-  email         VARCHAR(255) UNIQUE NOT NULL,        -- No duplicate accounts
-  password_hash VARCHAR(255) NOT NULL,               -- NEVER plain text
-  full_name     VARCHAR(255) NOT NULL,
-  phone         VARCHAR(20),                           -- Optional
-  created_at    TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-  updated_at    TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
-  INDEX idx_email (email)                           -- Fast login lookup by email
-);
-
--- ── ORDERS TABLE ───────────────────────────────────────────────
-CREATE TABLE IF NOT EXISTS orders (
-  id               INT AUTO_INCREMENT PRIMARY KEY,
-  user_id          INT NOT NULL,
-  total_amount     DECIMAL(10, 2) NOT NULL,
-  status           ENUM('pending', 'confirmed', 'preparing', 'delivered', 'cancelled')
-                   DEFAULT 'pending',
-  delivery_address TEXT,
-  notes            TEXT,
-  created_at       TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-  updated_at       TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
-
-  FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE,
-  INDEX idx_user_id (user_id),
-  INDEX idx_status  (status)
-);
+-- Seed sample rentals (only insert if table is empty)
+INSERT IGNORE INTO rentals (rental_id, vehicle_id, customer_id, start_date, end_date, total_cost, rental_status) VALUES
+  ('RNT-001', 'VEH-001', 'CUS-001', '2026-07-12 09:00:00', '2026-07-14 09:00:00', 300.00, 'active'),
+  ('RNT-002', 'VEH-002', 'CUS-002', '2026-07-15 10:30:00', '2026-07-18 10:30:00', 600.00, 'completed'),
+  ('RNT-003', 'VEH-003', 'CUS-003', '2026-07-20 08:00:00', '2026-07-22 08:00:00', 380.00, 'reserved'),
+  ('RNT-004', 'VEH-004', 'CUS-004', '2026-07-25 14:00:00', '2026-07-28 14:00:00', 750.00, 'cancelled');
