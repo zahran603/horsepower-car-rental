@@ -19,13 +19,26 @@ app.get('/health', (req, res) => {
   });
 });
 
-// GET VEHICLES
+// GET ALL VEHICLES
 app.get('/vehicles', async (req, res) => {
-  res.json({
-    success: true,
-    service: 'vehicle-service',
-    message: 'Vehicle endpoint is available'
-  });
+  try {
+    const [rows] = await db.query(
+      'SELECT * FROM vehicles'
+    );
+
+    res.json({
+      success: true,
+      service: 'vehicle-service',
+      data: rows
+    });
+  } catch (err) {
+    console.error('Vehicle fetch error:', err.message);
+
+    res.status(500).json({
+      success: false,
+      error: 'Could not load vehicles'
+    });
+  }
 });
 
 app.listen(PORT, () => {
