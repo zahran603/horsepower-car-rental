@@ -19,13 +19,24 @@ app.get('/health', (req, res) => {
   });
 });
 
-// GET CUSTOMERS
+// GET ALL CUSTOMERS
 app.get('/customers', async (req, res) => {
-  res.json({
-    success: true,
-    service: 'customer-service',
-    message: 'Customer endpoint is available'
-  });
+  try {
+    const [rows] = await db.query('SELECT * FROM customers');
+
+    res.json({
+      success: true,
+      service: 'customer-service',
+      data: rows
+    });
+  } catch (err) {
+    console.error('Customer fetch error:', err.message);
+
+    res.status(500).json({
+      success: false,
+      error: 'Could not load customers'
+    });
+  }
 });
 
 app.listen(PORT, () => {

@@ -19,13 +19,24 @@ app.get('/health', (req, res) => {
   });
 });
 
-// GET RENTALS
+// GET ALL RENTALS
 app.get('/rentals', async (req, res) => {
-  res.json({
-    success: true,
-    service: 'rental-service',
-    message: 'Rental endpoint is available'
-  });
+  try {
+    const [rows] = await db.query('SELECT * FROM rentals');
+
+    res.json({
+      success: true,
+      service: 'rental-service',
+      data: rows
+    });
+  } catch (err) {
+    console.error('Rental fetch error:', err.message);
+
+    res.status(500).json({
+      success: false,
+      error: 'Could not load rentals'
+    });
+  }
 });
 
 app.listen(PORT, () => {
