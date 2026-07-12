@@ -13,7 +13,7 @@ Main data:
 - model: VARCHAR(50), vehicle model name
 - plate_number: VARCHAR(20), vehicle registration number
 - vehicle_type: VARCHAR(30), vehicle category
-- daily_rate: DECIMAL(10,2), rental price per day
+- daily_rental_price: DECIMAL(10,2), rental price per day
 - availability_status: VARCHAR(30), current vehicle availability
 
 Main endpoints:
