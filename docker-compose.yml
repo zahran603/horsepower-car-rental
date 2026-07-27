@@ -1,5 +1,23 @@
 services:
 
+  api-gateway:
+    build: ./services/api-gateway
+    container_name: horsepower-api-gateway
+    ports:
+      - "8000:8000"
+    environment:
+      VEHICLE_SERVICE_URL: http://vehicle-service:3000
+      CUSTOMER_SERVICE_URL: http://customer-service:3000
+      RENTAL_SERVICE_URL: http://rental-service:3000
+      PORT: 8000
+    depends_on:
+      - vehicle-service
+      - customer-service
+      - rental-service
+    networks:
+      - horsepower-network
+    restart: on-failure
+
   vehicle-service:
     build: ./services/vehicle-service
     container_name: horsepower-vehicle-service

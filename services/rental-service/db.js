@@ -2,9 +2,9 @@ const mysql = require('mysql2/promise');
 
 const pool = mysql.createPool({
   host:             process.env.DB_HOST     || 'db',         // Service name in docker-compose.yml
-  user:             process.env.DB_USER     || 'cloudeats_user',
-  password:         process.env.DB_PASSWORD || 'cloudeats_password',
-  database:         process.env.DB_NAME     || 'cloudeats_db',
+  user:             process.env.DB_USER     || 'horsepower_user',
+  password:         process.env.DB_PASSWORD || 'horsepower_password',
+  database:         process.env.DB_NAME     || 'horsepower_db',
   waitForConnections: true,
   connectionLimit:    10,    // Max 10 simultaneous DB operations
   queueLimit:         0     // Queue unlimited requests (0 = no limit)

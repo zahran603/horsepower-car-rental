@@ -2,89 +2,443 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Nasi Lemak Paradise — CloudEats</title>
-  <link rel="stylesheet" href="../css/style.css">
+
+  <meta
+    name="viewport"
+    content="width=device-width, initial-scale=1.0"
+  >
+
+  <meta
+    name="description"
+    content="HorsePower Car Rental vehicle catalogue"
+  >
+
+  <title>HorsePower Car Rental</title>
+
+  <link
+    rel="stylesheet"
+    href="../css/style.css"
+  >
 </head>
+
 <body>
 
   <header class="site-header">
-    <div class="header-inner">
-      <h1>🍛 Nasi Lemak Paradise</h1>
-      <p class="tagline">Authentic Malaysian flavours since 1998</p>
-      <span class="badge">Order via CloudEats</span>
+    <div class="header-content">
+
+      <div class="brand-area">
+        <div class="brand-logo">HP</div>
+
+        <div>
+          <h1>HorsePower Car Rental</h1>
+          <p>Reliable vehicles for every journey</p>
+        </div>
+      </div>
+
+      <div class="header-badge">
+        Vehicle Catalogue
+      </div>
+
     </div>
   </header>
 
-  <main class="menu-container">
+  <main class="vehicle-container">
 
-    <section class="category">
-      <h2>🍽️ Signature Dishes</h2>
-      <div class="menu-grid">
+    <section class="intro-section">
+      <p class="section-label">
+        HorsePower Fleet
+      </p>
 
-        <div class="menu-item popular">
-          <div class="item-top">
-            <h3>Nasi Lemak Special</h3>
-            <span class="price">RM 15.00</span>
-          </div>
-          <p>Coconut rice with rendang, sambal, anchovies, peanuts &amp; egg</p>
-          <span class="tag">⭐ Best Seller</span>
-        </div>
+      <h2>Available Vehicles</h2>
 
-        <div class="menu-item">
-          <div class="item-top">
-            <h3>Nasi Lemak Ayam Goreng</h3>
-            <span class="price">RM 12.00</span>
-          </div>
-          <p>Coconut rice with crispy fried chicken, sambal &amp; condiments</p>
-        </div>
-
-        <div class="menu-item">
-          <div class="item-top">
-            <h3>Nasi Lemak Regular</h3>
-            <span class="price">RM 8.00</span>
-          </div>
-          <p>Classic coconut rice with sambal, anchovies, peanuts &amp; boiled egg</p>
-        </div>
-
-        <div class="menu-item">
-          <div class="item-top">
-            <h3>Nasi Goreng Kampung</h3>
-            <span class="price">RM 11.00</span>
-          </div>
-          <p>Village-style fried rice with anchovies, vegetables &amp; egg</p>
-        </div>
-
-      </div>
+      <p class="intro-text">
+        Browse the current HorsePower fleet. Each vehicle displays its
+        daily rental price, registration information, vehicle type, and
+        current availability status.
+      </p>
     </section>
 
-    <section class="category">
-      <h2>🥤 Beverages</h2>
-      <div class="menu-grid">
+    <section class="vehicle-section">
 
-        <div class="menu-item">
-          <div class="item-top">
-            <h3>Teh Tarik</h3>
-            <span class="price">RM 3.00</span>
-          </div>
-          <p>Pulled milk tea — frothy, sweet &amp; aromatic</p>
-        </div>
+      <div class="vehicle-grid">
 
-        <div class="menu-item">
-          <div class="item-top">
-            <h3>Kopi O</h3>
-            <span class="price">RM 2.50</span>
-          </div>
-          <p>Bold black Malaysian coffee, strong &amp; rich</p>
-        </div>
+        <article class="vehicle-card">
+          <div class="vehicle-card-header">
+            <div>
+              <span class="vehicle-id">VEH-001</span>
+              <h3>Perodua Myvi</h3>
+            </div>
 
-        <div class="menu-item">
-          <div class="item-top">
-            <h3>Air Sirap Bandung</h3>
-            <span class="price">RM 3.50</span>
+            <span class="vehicle-type">
+              Hatchback
+            </span>
           </div>
-          <p>Rose-flavoured milk drink, sweet &amp; refreshing</p>
-        </div>
+
+          <div class="vehicle-image-placeholder">
+            <span>Perodua Myvi</span>
+          </div>
+
+          <p class="vehicle-description">
+            Compact hatchback suitable for city driving, short journeys,
+            and economical daily rental.
+          </p>
+
+          <div class="vehicle-information">
+            <div class="information-item">
+              <span class="information-label">
+                Plate Number
+              </span>
+
+              <strong>VAA1234</strong>
+            </div>
+
+            <div class="information-item">
+              <span class="information-label">
+                Daily Rental Price
+              </span>
+
+              <strong>RM 150.00</strong>
+            </div>
+          </div>
+
+          <div class="vehicle-card-footer">
+            <span class="status status-rented">
+              Rented
+            </span>
+
+            <button
+              class="booking-button"
+              type="button"
+              disabled
+            >
+              Unavailable
+            </button>
+          </div>
+        </article>
+
+        <article class="vehicle-card featured">
+          <span class="featured-label">
+            Featured
+          </span>
+
+          <div class="vehicle-card-header">
+            <div>
+              <span class="vehicle-id">VEH-002</span>
+              <h3>Toyota Corolla</h3>
+            </div>
+
+            <span class="vehicle-type">
+              Sedan
+            </span>
+          </div>
+
+          <div class="vehicle-image-placeholder">
+            <span>Toyota Corolla</span>
+          </div>
+
+          <p class="vehicle-description">
+            Comfortable sedan suitable for business travel, family use,
+            and longer daily journeys.
+          </p>
+
+          <div class="vehicle-information">
+            <div class="information-item">
+              <span class="information-label">
+                Plate Number
+              </span>
+
+              <strong>ABC1222</strong>
+            </div>
+
+            <div class="information-item">
+              <span class="information-label">
+                Daily Rental Price
+              </span>
+
+              <strong>RM 200.00</strong>
+            </div>
+          </div>
+
+          <div class="vehicle-card-footer">
+            <span class="status status-available">
+              Available
+            </span>
+
+            <button
+              class="booking-button"
+              type="button"
+            >
+              Book Vehicle
+            </button>
+          </div>
+        </article>
+
+        <article class="vehicle-card">
+          <div class="vehicle-card-header">
+            <div>
+              <span class="vehicle-id">VEH-003</span>
+              <h3>Honda City</h3>
+            </div>
+
+            <span class="vehicle-type">
+              Sedan
+            </span>
+          </div>
+
+          <div class="vehicle-image-placeholder">
+            <span>Honda City</span>
+          </div>
+
+          <p class="vehicle-description">
+            Modern sedan with efficient performance and comfortable
+            passenger space.
+          </p>
+
+          <div class="vehicle-information">
+            <div class="information-item">
+              <span class="information-label">
+                Plate Number
+              </span>
+
+              <strong>WXY5678</strong>
+            </div>
+
+            <div class="information-item">
+              <span class="information-label">
+                Daily Rental Price
+              </span>
+
+              <strong>RM 190.00</strong>
+            </div>
+          </div>
+
+          <div class="vehicle-card-footer">
+            <span class="status status-reserved">
+              Reserved
+            </span>
+
+            <button
+              class="booking-button"
+              type="button"
+              disabled
+            >
+              Reserved
+            </button>
+          </div>
+        </article>
+
+        <article class="vehicle-card">
+          <div class="vehicle-card-header">
+            <div>
+              <span class="vehicle-id">VEH-004</span>
+              <h3>Proton X50</h3>
+            </div>
+
+            <span class="vehicle-type">
+              SUV
+            </span>
+          </div>
+
+          <div class="vehicle-image-placeholder">
+            <span>Proton X50</span>
+          </div>
+
+          <p class="vehicle-description">
+            Compact SUV with practical luggage space and comfortable
+            seating for urban and family travel.
+          </p>
+
+          <div class="vehicle-information">
+            <div class="information-item">
+              <span class="information-label">
+                Plate Number
+              </span>
+
+              <strong>JKT8899</strong>
+            </div>
+
+            <div class="information-item">
+              <span class="information-label">
+                Daily Rental Price
+              </span>
+
+              <strong>RM 250.00</strong>
+            </div>
+          </div>
+
+          <div class="vehicle-card-footer">
+            <span class="status status-available">
+              Available
+            </span>
+
+            <button
+              class="booking-button"
+              type="button"
+            >
+              Book Vehicle
+            </button>
+          </div>
+        </article>
+
+        <article class="vehicle-card">
+          <div class="vehicle-card-header">
+            <div>
+              <span class="vehicle-id">VEH-005</span>
+              <h3>Perodua Ativa</h3>
+            </div>
+
+            <span class="vehicle-type">
+              SUV
+            </span>
+          </div>
+
+          <div class="vehicle-image-placeholder">
+            <span>Perodua Ativa</span>
+          </div>
+
+          <p class="vehicle-description">
+            Compact SUV designed for city travel, small families, and
+            practical daily use.
+          </p>
+
+          <div class="vehicle-information">
+            <div class="information-item">
+              <span class="information-label">
+                Plate Number
+              </span>
+
+              <strong>BPL4321</strong>
+            </div>
+
+            <div class="information-item">
+              <span class="information-label">
+                Daily Rental Price
+              </span>
+
+              <strong>RM 150.00</strong>
+            </div>
+          </div>
+
+          <div class="vehicle-card-footer">
+            <span class="status status-reserved">
+              Reserved
+            </span>
+
+            <button
+              class="booking-button"
+              type="button"
+              disabled
+            >
+              Reserved
+            </button>
+          </div>
+        </article>
+
+        <article class="vehicle-card">
+          <div class="vehicle-card-header">
+            <div>
+              <span class="vehicle-id">VEH-006</span>
+              <h3>Toyota Vios</h3>
+            </div>
+
+            <span class="vehicle-type">
+              Sedan
+            </span>
+          </div>
+
+          <div class="vehicle-image-placeholder">
+            <span>Toyota Vios</span>
+          </div>
+
+          <p class="vehicle-description">
+            Reliable sedan suitable for everyday transportation and
+            longer rental periods.
+          </p>
+
+          <div class="vehicle-information">
+            <div class="information-item">
+              <span class="information-label">
+                Plate Number
+              </span>
+
+              <strong>QWE1122</strong>
+            </div>
+
+            <div class="information-item">
+              <span class="information-label">
+                Daily Rental Price
+              </span>
+
+              <strong>RM 180.00</strong>
+            </div>
+          </div>
+
+          <div class="vehicle-card-footer">
+            <span class="status status-available">
+              Available
+            </span>
+
+            <button
+              class="booking-button"
+              type="button"
+            >
+              Book Vehicle
+            </button>
+          </div>
+        </article>
+
+        <article class="vehicle-card">
+          <div class="vehicle-card-header">
+            <div>
+              <span class="vehicle-id">VEH-007</span>
+              <h3>Toyota Camry</h3>
+            </div>
+
+            <span class="vehicle-type">
+              Sedan
+            </span>
+          </div>
+
+          <div class="vehicle-image-placeholder">
+            <span>Toyota Camry</span>
+          </div>
+
+          <p class="vehicle-description">
+            Spacious sedan offering additional passenger comfort for
+            business and personal travel.
+          </p>
+
+          <div class="vehicle-information">
+            <div class="information-item">
+              <span class="information-label">
+                Plate Number
+              </span>
+
+              <strong>BBB1234</strong>
+            </div>
+
+            <div class="information-item">
+              <span class="information-label">
+                Daily Rental Price
+              </span>
+
+              <strong>RM 150.00</strong>
+            </div>
+          </div>
+
+          <div class="vehicle-card-footer">
+            <span class="status status-available">
+              Available
+            </span>
+
+            <button
+              class="booking-button"
+              type="button"
+            >
+              Book Vehicle
+            </button>
+          </div>
+        </article>
 
       </div>
     </section>
@@ -92,8 +446,19 @@
   </main>
 
   <footer class="site-footer">
-    <p>Nasi Lemak Paradise · Jalan Alor, Kuala Lumpur</p>
-    <p>Powered by <strong>CloudEats</strong></p>
+    <div class="footer-content">
+      <div>
+        <strong>HorsePower Car Rental System</strong>
+
+        <p>
+          Vehicle, customer, and rental management.
+        </p>
+      </div>
+
+      <span>
+        Local Development Catalogue
+      </span>
+    </div>
   </footer>
 
 </body>
