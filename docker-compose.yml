@@ -4,12 +4,12 @@ services:
     build: ./services/api-gateway
     container_name: horsepower-api-gateway
     ports:
-      - "8000:8000"
+      - "${API_GATEWAY_PORT}:${API_GATEWAY_PORT}"
     environment:
-      VEHICLE_SERVICE_URL: http://vehicle-service:3000
-      CUSTOMER_SERVICE_URL: http://customer-service:3000
-      RENTAL_SERVICE_URL: http://rental-service:3000
-      PORT: 8000
+      VEHICLE_SERVICE_URL: http://vehicle-service:${VEHICLE_SERVICE_PORT}
+      CUSTOMER_SERVICE_URL: http://customer-service:${CUSTOMER_SERVICE_PORT}
+      RENTAL_SERVICE_URL: http://rental-service:${RENTAL_SERVICE_PORT}
+      PORT: ${API_GATEWAY_PORT}
     depends_on:
       - vehicle-service
       - customer-service
@@ -22,13 +22,13 @@ services:
     build: ./services/vehicle-service
     container_name: horsepower-vehicle-service
     ports:
-      - "3001:3000"
+      - "3001:${VEHICLE_SERVICE_PORT}"
     environment:
-      DB_HOST: db
-      DB_USER: horsepower_user
-      DB_PASSWORD: horsepower_password
-      DB_NAME: horsepower_db
-      PORT: 3000
+      DB_HOST: ${DB_HOST}
+      DB_USER: ${DB_USER}
+      DB_PASSWORD: ${DB_PASSWORD}
+      DB_NAME: ${DB_NAME}
+      PORT: ${VEHICLE_SERVICE_PORT}
     depends_on:
       db:
         condition: service_healthy
@@ -40,13 +40,13 @@ services:
     build: ./services/customer-service
     container_name: horsepower-customer-service
     ports:
-      - "3002:3000"
+      - "3002:${CUSTOMER_SERVICE_PORT}"
     environment:
-      DB_HOST: db
-      DB_USER: horsepower_user
-      DB_PASSWORD: horsepower_password
-      DB_NAME: horsepower_db
-      PORT: 3000
+      DB_HOST: ${DB_HOST}
+      DB_USER: ${DB_USER}
+      DB_PASSWORD: ${DB_PASSWORD}
+      DB_NAME: ${DB_NAME}
+      PORT: ${CUSTOMER_SERVICE_PORT}
     depends_on:
       db:
         condition: service_healthy
@@ -58,13 +58,13 @@ services:
     build: ./services/rental-service
     container_name: horsepower-rental-service
     ports:
-      - "3003:3000"
+      - "3003:${RENTAL_SERVICE_PORT}"
     environment:
-      DB_HOST: db
-      DB_USER: horsepower_user
-      DB_PASSWORD: horsepower_password
-      DB_NAME: horsepower_db
-      PORT: 3000
+      DB_HOST: ${DB_HOST}
+      DB_USER: ${DB_USER}
+      DB_PASSWORD: ${DB_PASSWORD}
+      DB_NAME: ${DB_NAME}
+      PORT: ${RENTAL_SERVICE_PORT}
     depends_on:
       db:
         condition: service_healthy
@@ -76,17 +76,21 @@ services:
     image: mysql:8.0
     container_name: horsepower-db
     environment:
-      MYSQL_ROOT_PASSWORD: rootpassword
-      MYSQL_DATABASE: horsepower_db
-      MYSQL_USER: horsepower_user
-      MYSQL_PASSWORD: horsepower_password
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD}
+      MYSQL_DATABASE: ${MYSQL_DATABASE}
+      MYSQL_USER: ${MYSQL_USER}
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD}
     volumes:
       - mysql-data:/var/lib/mysql
       - ./services/vehicle-service/init.sql:/docker-entrypoint-initdb.d/01-vehicles.sql:ro
       - ./services/customer-service/init.sql:/docker-entrypoint-initdb.d/02-customers.sql:ro
       - ./services/rental-service/init.sql:/docker-entrypoint-initdb.d/03-rentals.sql:ro
     healthcheck:
-      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-u", "root", "-prootpassword"]
+      test:
+        [
+          "CMD-SHELL",
+          "mysqladmin ping -h localhost -u root -p$${MYSQL_ROOT_PASSWORD}"
+        ]
       interval: 5s
       timeout: 5s
       retries: 10
