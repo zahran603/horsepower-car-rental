@@ -7,7 +7,7 @@ function calculateRentalCost(dailyRate, numberOfDays) {
   }
 
   if (!Number.isInteger(days) || days <= 0) {
-    throw new Error('Number of days must be a positive integer');
+    throw new Error('Number of days must be a positive number');
   }
 
   return Number((rate * days).toFixed(2));
