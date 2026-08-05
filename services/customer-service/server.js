@@ -5,8 +5,14 @@ const db = require('./db');
 const app = express();
 const PORT = process.env.PORT || 3000;
 
+const authRoutes = require('./routes/auth');
+const {
+  authenticateToken
+} = require('./middleware/auth');
+
 app.use(cors());
 app.use(express.json());
+app.use('/auth', authRoutes);
 app.use(express.static('public'));
 
 // HEALTH CHECK
@@ -18,7 +24,7 @@ app.get('/health', (req, res) => {
 });
 
 // GET ALL CUSTOMERS
-app.get('/customers', async (req, res) => {
+app.get('/customers', authenticateToken, async (req, res) => {
   try {
     const [rows] = await db.query(
       'SELECT * FROM customers ORDER BY customer_id'
