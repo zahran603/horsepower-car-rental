@@ -81,6 +81,33 @@ app.use(
   })
 );
 
+// Authentication proxy
+app.use(
+  '/api/auth',
+  createProxyMiddleware({
+    target: SERVICES.customer,
+    changeOrigin: true,
+    pathRewrite: {
+      '^/': '/auth/'
+    },
+    on: {
+      error: (err, req, res) => {
+        console.error(
+          'Authentication proxy error:',
+          err.message
+        );
+
+        if (!res.headersSent) {
+          res.status(503).json({
+            success: false,
+            error: 'Authentication Service unavailable'
+          });
+        }
+      }
+    }
+  })
+);
+
 // Rental Service proxy
 app.use(
   '/api/rentals',
@@ -115,6 +142,8 @@ app.use((req, res) => {
       '/health',
       '/api/vehicles',
       '/api/customers',
+      '/api/auth/register',
+      '/api/auth/login',
       '/api/rentals'
     ]
   });
@@ -124,5 +153,6 @@ app.listen(PORT, () => {
   console.log(`HorsePower API Gateway running on port ${PORT}`);
   console.log(`/api/vehicles -> ${SERVICES.vehicle}/vehicles`);
   console.log(`/api/customers -> ${SERVICES.customer}/customers`);
+  console.log(`/api/auth -> ${SERVICES.customer}/auth`);
   console.log(`/api/rentals -> ${SERVICES.rental}/rentals`);
 });
