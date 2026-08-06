@@ -108,6 +108,34 @@ app.use(
   })
 );
 
+// Administration proxy
+app.use(
+  '/api/admin',
+  createProxyMiddleware({
+    target: SERVICES.customer,
+    changeOrigin: true,
+    pathRewrite: {
+      '^/': '/admin/'
+    },
+    on: {
+      error: (err, req, res) => {
+        console.error(
+          'Administration proxy error:',
+          err.message
+        );
+
+        if (!res.headersSent) {
+          res.status(503).json({
+            success: false,
+            error:
+              'Administration Service unavailable'
+          });
+        }
+      }
+    }
+  })
+);
+
 // Rental Service proxy
 app.use(
   '/api/rentals',
@@ -144,6 +172,8 @@ app.use((req, res) => {
       '/api/customers',
       '/api/auth/register',
       '/api/auth/login',
+      '/api/admin/users',
+      '/api/admin/stats',
       '/api/rentals'
     ]
   });
@@ -154,5 +184,6 @@ app.listen(PORT, () => {
   console.log(`/api/vehicles -> ${SERVICES.vehicle}/vehicles`);
   console.log(`/api/customers -> ${SERVICES.customer}/customers`);
   console.log(`/api/auth -> ${SERVICES.customer}/auth`);
+  console.log(`/api/admin -> ${SERVICES.customer}/admin`);
   console.log(`/api/rentals -> ${SERVICES.rental}/rentals`);
 });

@@ -5,6 +5,10 @@ const db = require('./db');
 const app = express();
 const PORT = process.env.PORT || 3000;
 
+const {
+  authorizeRoles
+} = require('./middleware/authorize');
+
 const authRoutes = require('./routes/auth');
 const {
   authenticateToken
@@ -24,7 +28,7 @@ app.get('/health', (req, res) => {
 });
 
 // GET ALL CUSTOMERS
-app.get('/customers', authenticateToken, async (req, res) => {
+app.get('/customers', authenticateToken, authorizeRoles('staff', 'admin'), async (req, res) => {
   try {
     const [rows] = await db.query(
       'SELECT * FROM customers ORDER BY customer_id'
@@ -124,6 +128,92 @@ app.post('/customers', async (req, res) => {
     });
   }
 });
+
+
+// ADMIN: LIST AUTHENTICATION USERS
+app.get(
+  '/admin/users',
+  authenticateToken,
+  authorizeRoles('admin'),
+  async (req, res) => {
+    try {
+      const [rows] = await db.query(
+        `SELECT
+          user_id,
+          customer_id,
+          email,
+          role,
+          account_status,
+          created_at
+         FROM auth_users
+         ORDER BY user_id`
+      );
+
+      res.json({
+        success: true,
+        service: 'customer-service',
+        requested_by: req.user.email,
+        data: rows
+      });
+    } catch (err) {
+      console.error(
+        'Admin user fetch error:',
+        err.message
+      );
+
+      res.status(500).json({
+        success: false,
+        error:
+          'Could not load authentication users'
+      });
+    }
+  }
+);
+
+// ADMIN: VIEW ROLE AND CUSTOMER STATISTICS
+app.get(
+  '/admin/stats',
+  authenticateToken,
+  authorizeRoles('admin'),
+  async (req, res) => {
+    try {
+      const [rows] = await db.query(
+        `SELECT
+          (SELECT COUNT(*) FROM auth_users)
+            AS total_users,
+          (SELECT COUNT(*) FROM auth_users
+            WHERE role = 'customer')
+            AS customer_count,
+          (SELECT COUNT(*) FROM auth_users
+            WHERE role = 'staff')
+            AS staff_count,
+          (SELECT COUNT(*) FROM auth_users
+            WHERE role = 'admin')
+            AS admin_count,
+          (SELECT COUNT(*) FROM customers)
+            AS total_customer_profiles`
+      );
+
+      res.json({
+        success: true,
+        service: 'customer-service',
+        requested_by: req.user.email,
+        stats: rows[0]
+      });
+    } catch (err) {
+      console.error(
+        'Admin statistics error:',
+        err.message
+      );
+
+      res.status(500).json({
+        success: false,
+        error:
+          'Could not load administration statistics'
+      });
+    }
+  }
+);
 
 app.listen(PORT, () => {
   console.log(`HorsePower Customer Service running on port ${PORT}`);

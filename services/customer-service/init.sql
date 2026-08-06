@@ -23,7 +23,7 @@ CREATE TABLE IF NOT EXISTS auth_users (
   customer_id VARCHAR(50),
   email VARCHAR(100) NOT NULL UNIQUE,
   password_hash VARCHAR(255) NOT NULL,
-  role VARCHAR(20) NOT NULL DEFAULT 'customer',
+  role ENUM('customer', 'staff', 'admin') NOT NULL DEFAULT 'customer',
   account_status VARCHAR(20) NOT NULL DEFAULT 'active',
   created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
   FOREIGN KEY (customer_id) REFERENCES customers(customer_id)
