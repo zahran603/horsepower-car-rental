@@ -1,0 +1,568 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta
+    name="viewport"
+    content="width=device-width, initial-scale=1.0"
+  >
+
+  <title>HorsePower Performance Monitoring</title>
+
+  <script
+    src="https://cdn.jsdelivr.net/npm/chart.js"
+  ></script>
+
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      padding: 30px;
+      font-family: Arial, sans-serif;
+      background: #0f172a;
+      color: #e2e8f0;
+    }
+
+    .page {
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+
+    header {
+      margin-bottom: 24px;
+    }
+
+    h1 {
+      margin-bottom: 8px;
+    }
+
+    .subtitle {
+      color: #94a3b8;
+    }
+
+    .status {
+      display: inline-block;
+      margin-top: 10px;
+      padding: 6px 12px;
+      border-radius: 20px;
+      background: #14532d;
+      color: #bbf7d0;
+      font-size: 14px;
+    }
+
+    .cards {
+      display: grid;
+      grid-template-columns:
+        repeat(auto-fit, minmax(180px, 1fr));
+      gap: 16px;
+      margin-bottom: 24px;
+    }
+
+    .card,
+    .chart-panel {
+      background: #1e293b;
+      border: 1px solid #334155;
+      border-radius: 12px;
+      padding: 20px;
+    }
+
+    .card-label {
+      color: #94a3b8;
+      font-size: 14px;
+    }
+
+    .card-value {
+      margin-top: 8px;
+      font-size: 30px;
+      font-weight: bold;
+    }
+
+    .charts {
+      display: grid;
+      grid-template-columns:
+        repeat(auto-fit, minmax(350px, 1fr));
+      gap: 20px;
+    }
+
+    .chart-panel {
+      min-height: 350px;
+    }
+
+    .chart-panel h2 {
+      margin-top: 0;
+      font-size: 18px;
+    }
+
+    .chart-wrapper {
+      position: relative;
+      height: 280px;
+    }
+
+    footer {
+      margin-top: 20px;
+      color: #64748b;
+      text-align: right;
+      font-size: 13px;
+    }
+
+    .error {
+      background: #7f1d1d;
+      color: #fecaca;
+    }
+  </style>
+</head>
+
+<body>
+  <main class="page">
+    <header>
+      <h1>HorsePower Performance Monitoring</h1>
+
+      <div class="subtitle">
+        Customer Service metrics collected using prom-client
+      </div>
+
+      <div
+        id="status"
+        class="status"
+      >
+        Loading monitoring data
+      </div>
+    </header>
+
+    <section class="cards">
+      <article class="card">
+        <div class="card-label">
+          Total HTTP Requests
+        </div>
+
+        <div
+          id="totalRequests"
+          class="card-value"
+        >
+          0
+        </div>
+      </article>
+
+      <article class="card">
+        <div class="card-label">
+          Active Requests
+        </div>
+
+        <div
+          id="activeRequests"
+          class="card-value"
+        >
+          0
+        </div>
+      </article>
+
+      <article class="card">
+        <div class="card-label">
+          Successful Logins
+        </div>
+
+        <div
+          id="successfulLogins"
+          class="card-value"
+        >
+          0
+        </div>
+      </article>
+
+      <article class="card">
+        <div class="card-label">
+          Failed Logins
+        </div>
+
+        <div
+          id="failedLogins"
+          class="card-value"
+        >
+          0
+        </div>
+      </article>
+
+      <article class="card">
+        <div class="card-label">
+          Registrations
+        </div>
+
+        <div
+          id="registrations"
+          class="card-value"
+        >
+          0
+        </div>
+      </article>
+
+      <article class="card">
+        <div class="card-label">
+          Average Response Time
+        </div>
+
+        <div
+          id="averageResponse"
+          class="card-value"
+        >
+          0 ms
+        </div>
+      </article>
+    </section>
+
+    <section class="charts">
+      <article class="chart-panel">
+        <h2>Requests by HTTP Status</h2>
+
+        <div class="chart-wrapper">
+          <canvas id="requestChart"></canvas>
+        </div>
+      </article>
+
+      <article class="chart-panel">
+        <h2>Authentication Attempts</h2>
+
+        <div class="chart-wrapper">
+          <canvas id="loginChart"></canvas>
+        </div>
+      </article>
+    </section>
+
+    <footer id="lastUpdated">
+      Waiting for first refresh
+    </footer>
+  </main>
+
+  <script>
+    let requestChart;
+    let loginChart;
+
+    function findMetric(metrics, name) {
+      return metrics.find(
+        (metric) => metric.name === name
+      );
+    }
+
+    function sumMetric(metrics, name) {
+      const metric = findMetric(metrics, name);
+
+      if (!metric || !Array.isArray(metric.values)) {
+        return 0;
+      }
+
+      return metric.values.reduce(
+        (total, entry) =>
+          total + Number(entry.value || 0),
+        0
+      );
+    }
+
+    function labelledValue(
+      metrics,
+      name,
+      label,
+      value
+    ) {
+      const metric = findMetric(metrics, name);
+
+      if (!metric) {
+        return 0;
+      }
+
+      const entry = metric.values.find(
+        (item) => item.labels?.[label] === value
+      );
+
+      return Number(entry?.value || 0);
+    }
+
+    function requestStatusData(metrics) {
+      const metric = findMetric(
+        metrics,
+        'http_requests_total'
+      );
+
+      const totals = {};
+
+      if (!metric) {
+        return totals;
+      }
+
+      metric.values.forEach((entry) => {
+        const status =
+          entry.labels?.status_code || 'unknown';
+
+        totals[status] =
+          (totals[status] || 0) +
+          Number(entry.value || 0);
+      });
+
+      return totals;
+    }
+
+    function averageResponseTime(metrics) {
+      const metric = findMetric(
+        metrics,
+        'http_request_duration_seconds'
+      );
+
+      if (!metric) {
+        return 0;
+      }
+
+      const sum = metric.values
+        .filter((entry) =>
+          entry.metricName?.endsWith('_sum')
+        )
+        .reduce(
+          (total, entry) =>
+            total + Number(entry.value || 0),
+          0
+        );
+
+      const count = metric.values
+        .filter((entry) =>
+          entry.metricName?.endsWith('_count')
+        )
+        .reduce(
+          (total, entry) =>
+            total + Number(entry.value || 0),
+          0
+        );
+
+      return count > 0
+        ? (sum / count) * 1000
+        : 0;
+    }
+
+    function updateCards(metrics) {
+      document.getElementById(
+        'totalRequests'
+      ).textContent = Math.round(
+        sumMetric(metrics, 'http_requests_total')
+      );
+
+      document.getElementById(
+        'activeRequests'
+      ).textContent = Math.round(
+        sumMetric(metrics, 'http_requests_active')
+      );
+
+      document.getElementById(
+        'successfulLogins'
+      ).textContent = Math.round(
+        labelledValue(
+          metrics,
+          'user_logins_total',
+          'status',
+          'success'
+        )
+      );
+
+      document.getElementById(
+        'failedLogins'
+      ).textContent = Math.round(
+        labelledValue(
+          metrics,
+          'user_logins_total',
+          'status',
+          'failure'
+        )
+      );
+
+      document.getElementById(
+        'registrations'
+      ).textContent = Math.round(
+        sumMetric(
+          metrics,
+          'user_registrations_total'
+        )
+      );
+
+      document.getElementById(
+        'averageResponse'
+      ).textContent =
+        `${averageResponseTime(metrics).toFixed(2)} ms`;
+    }
+
+    function updateCharts(metrics) {
+      const statusData =
+        requestStatusData(metrics);
+
+      const statusLabels =
+        Object.keys(statusData).sort();
+
+      const statusValues =
+        statusLabels.map(
+          (status) => statusData[status]
+        );
+
+      const successful = labelledValue(
+        metrics,
+        'user_logins_total',
+        'status',
+        'success'
+      );
+
+      const failed = labelledValue(
+        metrics,
+        'user_logins_total',
+        'status',
+        'failure'
+      );
+
+      if (!requestChart) {
+        requestChart = new Chart(
+          document.getElementById('requestChart'),
+          {
+            type: 'bar',
+            data: {
+              labels: statusLabels,
+              datasets: [
+                {
+                  label: 'Requests',
+                  data: statusValues,
+                  backgroundColor: '#38bdf8'
+                }
+              ]
+            },
+            options: {
+              responsive: true,
+              maintainAspectRatio: false,
+              scales: {
+                y: {
+                  beginAtZero: true,
+                  ticks: {
+                    precision: 0,
+                    color: '#cbd5e1'
+                  },
+                  grid: {
+                    color: '#334155'
+                  }
+                },
+                x: {
+                  ticks: {
+                    color: '#cbd5e1'
+                  },
+                  grid: {
+                    color: '#334155'
+                  }
+                }
+              },
+              plugins: {
+                legend: {
+                  labels: {
+                    color: '#cbd5e1'
+                  }
+                }
+              }
+            }
+          }
+        );
+      } else {
+        requestChart.data.labels =
+          statusLabels;
+
+        requestChart.data.datasets[0].data =
+          statusValues;
+
+        requestChart.update();
+      }
+
+      if (!loginChart) {
+        loginChart = new Chart(
+          document.getElementById('loginChart'),
+          {
+            type: 'doughnut',
+            data: {
+              labels: [
+                'Successful',
+                'Failed'
+              ],
+              datasets: [
+                {
+                  data: [
+                    successful,
+                    failed
+                  ],
+                  backgroundColor: [
+                    '#22c55e',
+                    '#ef4444'
+                  ]
+                }
+              ]
+            },
+            options: {
+              responsive: true,
+              maintainAspectRatio: false,
+              plugins: {
+                legend: {
+                  labels: {
+                    color: '#cbd5e1'
+                  }
+                }
+              }
+            }
+          }
+        );
+      } else {
+        loginChart.data.datasets[0].data = [
+          successful,
+          failed
+        ];
+
+        loginChart.update();
+      }
+    }
+
+    async function refreshDashboard() {
+      const status =
+        document.getElementById('status');
+
+      try {
+        const response = await fetch(
+          '/metrics/json',
+          {
+            cache: 'no-store'
+          }
+        );
+
+        if (!response.ok) {
+          throw new Error(
+            `HTTP ${response.status}`
+          );
+        }
+
+        const metrics = await response.json();
+
+        updateCards(metrics);
+        updateCharts(metrics);
+
+        status.textContent =
+          'Customer Service monitoring active';
+
+        status.classList.remove('error');
+
+        document.getElementById(
+          'lastUpdated'
+        ).textContent =
+          `Last updated: ${new Date().toLocaleString()}`;
+      } catch (error) {
+        status.textContent =
+          `Monitoring unavailable: ${error.message}`;
+
+        status.classList.add('error');
+      }
+    }
+
+    refreshDashboard();
+
+    setInterval(
+      refreshDashboard,
+      5000
+    );
+  </script>
+</body>
+</html>
