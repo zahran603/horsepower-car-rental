@@ -3,6 +3,10 @@ const bcrypt = require('bcryptjs');
 const jwt = require('jsonwebtoken');
 const db = require('../db');
 const logger = require('../config/logger');
+const {
+  trackRegistration,
+  trackLogin
+} = require('../config/metrics');
 
 const router = express.Router();
 
@@ -62,6 +66,8 @@ router.post('/register', async (req, res) => {
         'active'
       ]
     );
+
+    trackRegistration();
 
     logger.info('New authentication user registered', {
       userId: result.insertId,
@@ -130,6 +136,8 @@ router.post('/login', async (req, res) => {
     );
 
     if (rows.length === 0) {
+      trackLogin(false);
+
       logger.warn('Login failed - account not found', {
         email,
         ip: req.ip
@@ -144,6 +152,8 @@ router.post('/login', async (req, res) => {
     const user = rows[0];
 
     if (user.account_status !== 'active') {
+      trackLogin(false);
+
       logger.warn('Login failed - inactive account', {
         userId: user.user_id,
         email: user.email,
@@ -162,6 +172,8 @@ router.post('/login', async (req, res) => {
     );
 
     if (!passwordMatches) {
+      trackLogin(false);
+
       logger.warn('Login failed - invalid password', {
         email: user.email,
         ip: req.ip
@@ -185,6 +197,8 @@ router.post('/login', async (req, res) => {
         expiresIn: process.env.JWT_EXPIRES_IN || '1h'
       }
     );
+
+    trackLogin(true);
 
     logger.info('User login successful', {
       userId: user.user_id,
