@@ -5,6 +5,10 @@ const db = require('./db');
 const app = express();
 const PORT = process.env.PORT || 3000;
 
+const {
+  authorizeRoles
+} = require('./middleware/authorize');
+
 const authRoutes = require('./routes/auth');
 const {
   authenticateToken
@@ -24,7 +28,7 @@ app.get('/health', (req, res) => {
 });
 
 // GET ALL CUSTOMERS
-app.get('/customers', authenticateToken, async (req, res) => {
+app.get('/customers', authenticateToken, authorizeRoles('staff', 'admin'), async (req, res) => {
   try {
     const [rows] = await db.query(
       'SELECT * FROM customers ORDER BY customer_id'
