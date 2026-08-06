@@ -49,6 +49,9 @@ services:
       PORT: ${CUSTOMER_SERVICE_PORT}
       JWT_SECRET: ${JWT_SECRET}
       JWT_EXPIRES_IN: ${JWT_EXPIRES_IN}
+      LOG_LEVEL: ${LOG_LEVEL:-http}
+    volumes:
+      - ./services/customer-service/logs:/app/logs
     depends_on:
       db:
         condition: service_healthy

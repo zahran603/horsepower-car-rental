@@ -6,6 +6,8 @@ COPY package*.json ./
 
 RUN npm ci --omit=dev
 
+RUN mkdir -p logs
+
 COPY . .
 
 EXPOSE 3000
