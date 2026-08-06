@@ -136,6 +136,42 @@ app.use(
   })
 );
 
+// Metrics JSON proxy
+app.use(
+  '/metrics/json',
+  createProxyMiddleware({
+    target: SERVICES.customer,
+    changeOrigin: true,
+    pathRewrite: {
+      '^/': '/metrics/json'
+    }
+  })
+);
+
+// Metrics dashboard proxy
+app.use(
+  '/metrics.html',
+  createProxyMiddleware({
+    target: SERVICES.customer,
+    changeOrigin: true,
+    pathRewrite: {
+      '^/': '/metrics.html'
+    }
+  })
+);
+
+// Prometheus metrics proxy
+app.use(
+  '/metrics',
+  createProxyMiddleware({
+    target: SERVICES.customer,
+    changeOrigin: true,
+    pathRewrite: {
+      '^/': '/metrics'
+    }
+  })
+);
+
 // Rental Service proxy
 app.use(
   '/api/rentals',
@@ -174,6 +210,9 @@ app.use((req, res) => {
       '/api/auth/login',
       '/api/admin/users',
       '/api/admin/stats',
+      '/metrics',
+      '/metrics/json',
+      '/metrics.html',
       '/api/rentals'
     ]
   });
@@ -185,5 +224,6 @@ app.listen(PORT, () => {
   console.log(`/api/customers -> ${SERVICES.customer}/customers`);
   console.log(`/api/auth -> ${SERVICES.customer}/auth`);
   console.log(`/api/admin -> ${SERVICES.customer}/admin`);
+  console.log(`/metrics -> ${SERVICES.customer}/metrics`);
   console.log(`/api/rentals -> ${SERVICES.rental}/rentals`);
 });

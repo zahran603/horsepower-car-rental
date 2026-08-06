@@ -3,6 +3,11 @@ const cors = require('cors');
 const db = require('./db');
 const logger = require('./config/logger');
 const morganMiddleware = require('./config/morganLogger');
+const {
+  metricsMiddleware,
+  getMetrics,
+  getMetricsJSON
+} = require('./config/metrics');
 
 const app = express();
 const PORT = process.env.PORT || 3000;
@@ -19,8 +24,50 @@ const {
 app.use(cors());
 app.use(express.json());
 app.use(morganMiddleware);
+app.use(metricsMiddleware);
 app.use('/auth', authRoutes);
 app.use(express.static('public'));
+
+
+
+// PROMETHEUS METRICS
+app.get('/metrics', async (req, res) => {
+  try {
+    res.set(
+      'Content-Type',
+      'text/plain; version=0.0.4; charset=utf-8'
+    );
+
+    res.send(await getMetrics());
+  } catch (err) {
+    logger.error('Metrics export failed', {
+      error: err.message,
+      endpoint: req.path
+    });
+
+    res.status(500).json({
+      success: false,
+      error: 'Could not export performance metrics'
+    });
+  }
+});
+
+// METRICS FOR CHART.JS DASHBOARD
+app.get('/metrics/json', async (req, res) => {
+  try {
+    res.json(await getMetricsJSON());
+  } catch (err) {
+    logger.error('Metrics JSON export failed', {
+      error: err.message,
+      endpoint: req.path
+    });
+
+    res.status(500).json({
+      success: false,
+      error: 'Could not export dashboard metrics'
+    });
+  }
+});
 
 // HEALTH CHECK
 app.get('/health', (req, res) => {
