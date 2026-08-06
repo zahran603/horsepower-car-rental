@@ -1,6 +1,8 @@
 const express = require('express');
 const cors = require('cors');
 const db = require('./db');
+const logger = require('./config/logger');
+const morganMiddleware = require('./config/morganLogger');
 
 const app = express();
 const PORT = process.env.PORT || 3000;
@@ -16,6 +18,7 @@ const {
 
 app.use(cors());
 app.use(express.json());
+app.use(morganMiddleware);
 app.use('/auth', authRoutes);
 app.use(express.static('public'));
 
@@ -40,7 +43,11 @@ app.get('/customers', authenticateToken, authorizeRoles('staff', 'admin'), async
       data: rows
     });
   } catch (err) {
-    console.error('Customer fetch error:', err.message);
+    logger.error('Customer fetch failed', {
+      error: err.message,
+      code: err.code,
+      endpoint: req.path
+    });
 
     res.status(500).json({
       success: false,
@@ -120,7 +127,11 @@ app.post('/customers', async (req, res) => {
       });
     }
 
-    console.error('Customer creation error:', err.message);
+    logger.error('Customer creation failed', {
+      error: err.message,
+      code: err.code,
+      endpoint: req.path
+    });
 
     res.status(500).json({
       success: false,
@@ -156,10 +167,11 @@ app.get(
         data: rows
       });
     } catch (err) {
-      console.error(
-        'Admin user fetch error:',
-        err.message
-      );
+      logger.error('Admin user fetch failed', {
+        error: err.message,
+        code: err.code,
+        endpoint: req.path
+      });
 
       res.status(500).json({
         success: false,
@@ -201,10 +213,11 @@ app.get(
         stats: rows[0]
       });
     } catch (err) {
-      console.error(
-        'Admin statistics error:',
-        err.message
-      );
+      logger.error('Admin statistics query failed', {
+        error: err.message,
+        code: err.code,
+        endpoint: req.path
+      });
 
       res.status(500).json({
         success: false,
@@ -216,5 +229,7 @@ app.get(
 );
 
 app.listen(PORT, () => {
-  console.log(`HorsePower Customer Service running on port ${PORT}`);
+  logger.info(
+    `HorsePower Customer Service running on port ${PORT}`
+  );
 });

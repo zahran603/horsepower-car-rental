@@ -2,6 +2,7 @@ const express = require('express');
 const bcrypt = require('bcryptjs');
 const jwt = require('jsonwebtoken');
 const db = require('../db');
+const logger = require('../config/logger');
 
 const router = express.Router();
 
@@ -62,6 +63,12 @@ router.post('/register', async (req, res) => {
       ]
     );
 
+    logger.info('New authentication user registered', {
+      userId: result.insertId,
+      email,
+      role: selectedRole
+    });
+
     return res.status(201).json({
       success: true,
       message: 'Authentication account created successfully',
@@ -70,13 +77,23 @@ router.post('/register', async (req, res) => {
     });
   } catch (err) {
     if (err.code === 'ER_DUP_ENTRY') {
+      logger.warn('Registration failed - duplicate account', {
+        email,
+        ip: req.ip
+      });
+
       return res.status(409).json({
         success: false,
         error: 'Authentication account already exists'
       });
     }
 
-    console.error('Authentication registration error:', err.message);
+    logger.error('Authentication registration failed', {
+      error: err.message,
+      code: err.code,
+      email,
+      endpoint: req.path
+    });
 
     return res.status(500).json({
       success: false,
@@ -113,6 +130,11 @@ router.post('/login', async (req, res) => {
     );
 
     if (rows.length === 0) {
+      logger.warn('Login failed - account not found', {
+        email,
+        ip: req.ip
+      });
+
       return res.status(401).json({
         success: false,
         error: 'Invalid email or password'
@@ -122,6 +144,12 @@ router.post('/login', async (req, res) => {
     const user = rows[0];
 
     if (user.account_status !== 'active') {
+      logger.warn('Login failed - inactive account', {
+        userId: user.user_id,
+        email: user.email,
+        ip: req.ip
+      });
+
       return res.status(403).json({
         success: false,
         error: 'Authentication account is not active'
@@ -134,6 +162,11 @@ router.post('/login', async (req, res) => {
     );
 
     if (!passwordMatches) {
+      logger.warn('Login failed - invalid password', {
+        email: user.email,
+        ip: req.ip
+      });
+
       return res.status(401).json({
         success: false,
         error: 'Invalid email or password'
@@ -153,6 +186,12 @@ router.post('/login', async (req, res) => {
       }
     );
 
+    logger.info('User login successful', {
+      userId: user.user_id,
+      email: user.email,
+      role: user.role
+    });
+
     return res.json({
       success: true,
       message: 'Login successful',
@@ -161,7 +200,12 @@ router.post('/login', async (req, res) => {
       token
     });
   } catch (err) {
-    console.error('Authentication login error:', err.message);
+    logger.error('Authentication login failed', {
+      error: err.message,
+      code: err.code,
+      email,
+      endpoint: req.path
+    });
 
     return res.status(500).json({
       success: false,
