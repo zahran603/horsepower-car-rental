@@ -1,5 +1,16 @@
 services:
 
+  frontend:
+    build: ./frontend
+    container_name: horsepower-frontend
+    ports:
+      - "80:80"
+    depends_on:
+      - api-gateway
+    networks:
+      - horsepower-network
+    restart: unless-stopped
+
   api-gateway:
     build: ./services/api-gateway
     container_name: horsepower-api-gateway
